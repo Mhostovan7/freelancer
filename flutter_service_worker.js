@@ -3,9 +3,9 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"assets/AssetManifest.bin": "2e73e429c5aee9272bacbb1462d57e32",
-"assets/AssetManifest.bin.json": "950c1dcccd2f95de6ad5adb67c099cec",
-"assets/AssetManifest.json": "0c84fb3b217dfcde5d15886277d42232",
+const RESOURCES = {"assets/AssetManifest.bin": "e797eedac7c069b2ed44cbb679c5b571",
+"assets/AssetManifest.bin.json": "e855806800c950b4b745c3bc62607827",
+"assets/AssetManifest.json": "5806676df6f5eeaca3a3253496bdedfa",
 "assets/assets/fonts/latin.ttf": "47f711bd1524b9283aa92d3d74db16a8",
 "assets/assets/fonts/persian.ttf": "30c93f66fc652092d42c1d9209c43175",
 "assets/assets/pic/body_with_laptop.png": "eaafbccf869262a631632adefd4da0eb",
@@ -14,6 +14,7 @@ const RESOURCES = {"assets/AssetManifest.bin": "2e73e429c5aee9272bacbb1462d57e32
 "assets/assets/pic/flutter_logo.png": "29b78f9a2040b153ca28b8af60c6618d",
 "assets/assets/pic/html_logo.png": "c8ad34379cb3aedfbe72f6f2726159da",
 "assets/assets/pic/js_logo.png": "48dfca304d82fc9d19f965aca0bc5e44",
+"assets/assets/pic/mypic.jpg": "f3ce9362e6f4a86f42eb64b3d6b8c86b",
 "assets/assets/pic/python_logo.png": "f620eb8a57b67ddcc69f0bc764b74414",
 "assets/assets/pic/sam_with_laptop.webp": "afa795f27bc6e6f0b57e46ed8c8ce58b",
 "assets/assets/pic/teenage_with_laptap.png": "57a7dc6f3a43e77f9e8b48e477961a41",
@@ -34,14 +35,14 @@ const RESOURCES = {"assets/AssetManifest.bin": "2e73e429c5aee9272bacbb1462d57e32
 "canvaskit/skwasm.wasm": "39dd80367a4e71582d234948adc521c0",
 "favicon.png": "a18fd67dd7d46e25fa3e9bbd22fc2612",
 "flutter.js": "83d881c1dbb6d6bcd6b42e274605b69c",
-"flutter_bootstrap.js": "cd6aa23b21536f67f3aa0ed23abf86b5",
+"flutter_bootstrap.js": "62707f4256795a294101d23abcf0c7dc",
 "icons/Icon-192.png": "8fd5cda31760b95d9614fab157161cad",
 "icons/Icon-512.png": "a18fd67dd7d46e25fa3e9bbd22fc2612",
 "icons/Icon-maskable-192.png": "8fd5cda31760b95d9614fab157161cad",
 "icons/Icon-maskable-512.png": "a18fd67dd7d46e25fa3e9bbd22fc2612",
 "index.html": "099e4d66d3e40684a9a3a94bf36f93cd",
 "/": "099e4d66d3e40684a9a3a94bf36f93cd",
-"main.dart.js": "abc42461e59eaee5350b278d9dc28304",
+"main.dart.js": "332c2305d1864a1290f23738e108f1f5",
 "manifest.json": "02e9d5d483739ef64c25866dcd2da208",
 "sitemap.xml": "7b784b084fa8e1574a30f37ca21345ab",
 "version.json": "8a25fe5c790955287f709da7a3029710"};
