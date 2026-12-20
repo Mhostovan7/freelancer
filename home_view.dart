@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:music/controllers/home_controller.dart';
 import 'package:music/models/music_sort.dart';
 import 'package:music/services/cache_service.dart';
-
+import 'dart:async';
 import '../../app/routes/app_pages.dart';
 import '../../controllers/library_controller.dart';
 import '../../controllers/player_controller.dart';
@@ -75,21 +75,21 @@ class _HomeViewState extends State<HomeView> {
             selectedIndex: index,
             onDestinationSelected: changeTab,
             destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.search_rounded),
-                selectedIcon: Icon(Icons.manage_search_rounded),
-                label: 'Search',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.library_music_outlined),
-                selectedIcon: Icon(Icons.library_music_rounded),
-                label: 'Library',
-              ),
+           NavigationDestination(
+  icon: Icon(Icons.home_outlined),
+  selectedIcon: Icon(Icons.home_rounded),
+  label: 'خانه',
+),
+NavigationDestination(
+  icon: Icon(Icons.search_rounded),
+  selectedIcon: Icon(Icons.manage_search_rounded),
+  label: 'جستجو',
+),
+NavigationDestination(
+  icon: Icon(Icons.library_music_outlined),
+  selectedIcon: Icon(Icons.library_music_rounded),
+  label: 'کتابخانه',
+),
             ],
           ),
         ],
@@ -155,23 +155,23 @@ class _HomeTab extends StatelessWidget {
     return result;
   }
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
+ String _greeting() {
+  final hour = DateTime.now().hour;
 
-    if (hour < 5) {
-      return 'Good night';
-    }
-
-    if (hour < 12) {
-      return 'Good morning';
-    }
-
-    if (hour < 17) {
-      return 'Good afternoon';
-    }
-
-    return 'Good evening';
+  if (hour < 5) {
+    return 'شب بخیر';
   }
+
+  if (hour < 12) {
+    return 'صبح بخیر';
+  }
+
+  if (hour < 17) {
+    return 'ظهر بخیر';
+  }
+
+  return 'عصر بخیر';
+}
 
   List<MusicModel> _unique(Iterable<MusicModel> songs) {
     final result = <MusicModel>[];
@@ -195,8 +195,6 @@ class _HomeTab extends StatelessWidget {
 
       // Featured: stable picks from HomeController.
       final featuredAll = home.featured.toList();
-      final featuredMain = featuredAll.isNotEmpty ? featuredAll.first : null;
-      final featuredGrid = featuredAll.skip(1).take(6).toList();
 
       // Recently played: only songs that really have history.
       final recent = player
@@ -287,24 +285,14 @@ class _HomeTab extends StatelessWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // ---------------- FEATURED ----------------
-                    if (featuredMain != null) ...[
-                      _FeaturedMusicCard(
-                        music: featuredMain,
-                        queue: featuredAll,
-                        player: player,
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-
-                    if (featuredGrid.isNotEmpty) ...[
-                      _QuickGrid(
-                        songs: featuredGrid,
-                        queue: featuredAll,
-                        player: player,
-                      ),
-                      const SizedBox(height: 30),
-                    ],
-
+                  // ---------------- FEATURED ----------------
+if (featuredAll.isNotEmpty) ...[
+  _FeaturedCarousel(
+    songs: featuredAll,
+    player: player,
+  ),
+  const SizedBox(height: 30),
+],
                     // ---------------- RECENTLY PLAYED ----------------
                     if (recent.isNotEmpty) ...[
                       const _SectionHeader(
@@ -771,19 +759,19 @@ class _FeaturedMusicCard extends StatelessWidget {
                         spacing: 7,
                         runSpacing: 6,
                         children: [
-                          _badge(context, text: 'FEATURED'),
+                          _badge(context, text: 'پیشنهادی'),
 
                           if (_isNew)
                             _badge(
                               context,
-                              text: 'NEW',
+                              text: 'جدید',
                               icon: Icons.fiber_new_rounded,
                             ),
 
                           if (isCached)
                             _badge(
                               context,
-                              text: 'OFFLINE',
+                              text: 'آفلاین',
                               icon: Icons.offline_pin_rounded,
                             ),
                         ],
@@ -896,7 +884,7 @@ class _FeaturedMusicCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      isFavorite ? 'Saved' : 'Save',
+                                      isFavorite ? 'ذخیره شد' : 'ذخیره',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: scheme.onPrimaryContainer,
@@ -925,8 +913,8 @@ class _FeaturedMusicCard extends StatelessWidget {
                                     )
                                   : IconButton(
                                       tooltip: isCached
-                                          ? 'Remove offline'
-                                          : 'Save offline',
+                                          ? 'حذف از آفلاین'
+                                          : 'ذخیره آفلاین',
                                       onPressed: () async {
                                         if (isCached) {
                                           await player.removeOfflineDownload(
@@ -989,6 +977,179 @@ class _FeaturedMusicCard extends StatelessWidget {
     );
   }
 }
+
+
+class _FeaturedCarousel extends StatefulWidget {
+  final List<MusicModel> songs;
+  final PlayerController player;
+
+  const _FeaturedCarousel({
+    required this.songs,
+    required this.player,
+  });
+
+  @override
+  State<_FeaturedCarousel> createState() => _FeaturedCarouselState();
+}
+
+class _FeaturedCarouselState extends State<_FeaturedCarousel> {
+  late final PageController _pageController;
+  Timer? _timer;
+
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _startAutoPlay();
+  }
+
+  void _startAutoPlay() {
+    _timer?.cancel();
+
+    if (widget.songs.length < 2) return;
+
+    _timer = Timer.periodic(
+      const Duration(seconds: 6),
+      (_) {
+        if (!mounted || !_pageController.hasClients) return;
+
+        final nextPage = (_currentPage + 1) % widget.songs.length;
+
+        _pageController.animateToPage(
+          nextPage,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOutCubic,
+        );
+      },
+    );
+  }
+
+  void _changePage(int offset) {
+    if (widget.songs.isEmpty) return;
+
+    final nextPage =
+        (_currentPage + offset + widget.songs.length) %
+            widget.songs.length;
+
+    _pageController.animateToPage(
+      nextPage,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _FeaturedCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.songs.length != widget.songs.length) {
+      _currentPage = 0;
+
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+
+      _startAutoPlay();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.songs.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 232,
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: widget.songs.length,
+            onPageChanged: (index) {
+              setState(() {
+                _currentPage = index;
+              });
+            },
+            itemBuilder: (context, index) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: AnimatedBuilder(
+                  animation: _pageController,
+                  builder: (context, child) {
+                    double page = _currentPage.toDouble();
+
+                    if (_pageController.hasClients &&
+                        _pageController.position.haveDimensions) {
+                      page = _pageController.page ??
+                          _currentPage.toDouble();
+                    }
+
+                    final distance = (page - index).abs();
+                    final scale =
+                        (1 - distance * .04).clamp(.94, 1.0);
+
+                    return Transform.scale(
+                      scale: scale,
+                      child: child,
+                    );
+                  },
+                  child: _FeaturedMusicCard(
+                    music: widget.songs[index],
+                    queue: widget.songs,
+                    player: widget.player,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _changePage(-1),
+              icon: const Icon(Icons.chevron_left_rounded),
+            ),
+            ...List.generate(widget.songs.length, (index) {
+              final selected = index == _currentPage;
+
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: selected ? 20 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              );
+            }),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _changePage(1),
+              icon: const Icon(Icons.chevron_right_rounded),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 // -----------------------------------------------------------------------------
 // QUICK PICKS
 // -----------------------------------------------------------------------------
