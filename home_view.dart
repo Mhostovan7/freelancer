@@ -155,23 +155,23 @@ class _HomeTab extends StatelessWidget {
     return result;
   }
 
- String _greeting() {
-  final hour = DateTime.now().hour;
+  String _greeting() {
+    final hour = DateTime.now().hour;
 
-  if (hour < 5) {
-    return 'شب بخیر';
+    if (hour < 5) {
+      return 'شب بخیر';
+    }
+
+    if (hour < 12) {
+      return 'صبح بخیر';
+    }
+
+    if (hour < 17) {
+      return 'ظهر بخیر';
+    }
+
+    return 'عصر بخیر';
   }
-
-  if (hour < 12) {
-    return 'صبح بخیر';
-  }
-
-  if (hour < 17) {
-    return 'ظهر بخیر';
-  }
-
-  return 'عصر بخیر';
-}
 
   List<MusicModel> _unique(Iterable<MusicModel> songs) {
     final result = <MusicModel>[];
@@ -248,12 +248,12 @@ class _HomeTab extends StatelessWidget {
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Search',
+                  tooltip: 'جستجو',
                   onPressed: onOpenSearch,
                   icon: const Icon(Icons.search_rounded),
                 ),
                 IconButton(
-                  tooltip: 'Settings',
+                  tooltip: 'تنظیمات',
                   onPressed: () {
                     Get.toNamed(Routes.settings);
                   },
@@ -274,9 +274,9 @@ class _HomeTab extends StatelessWidget {
                 child: _Empty(
                   onTap: library.refreshAll,
                   icon: Icons.cloud_off_rounded,
-                  title: 'Nothing to play',
+                  title: 'چیزی برای پخش وجود ندارد',
                   text:
-                      'Your online library is empty. Check the JSON address and refresh.',
+                      'کتابخانه آنلاین خالی است. آدرس فایل JSON را بررسی کن و دوباره تلاش کن.',
                 ),
               )
             else
@@ -285,19 +285,19 @@ class _HomeTab extends StatelessWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // ---------------- FEATURED ----------------
-                  // ---------------- FEATURED ----------------
-if (featuredAll.isNotEmpty) ...[
-  _FeaturedCarousel(
-    songs: featuredAll,
-    player: player,
-  ),
-  const SizedBox(height: 30),
-],
+                    if (featuredAll.isNotEmpty) ...[
+                      _FeaturedCarousel(
+                        songs: featuredAll,
+                        player: player,
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+
                     // ---------------- RECENTLY PLAYED ----------------
                     if (recent.isNotEmpty) ...[
                       const _SectionHeader(
-                        title: 'Recently played',
-                        subtitle: 'Jump back into what you were listening to',
+                        title: 'اخیراً پخش‌شده',
+                        subtitle: 'به آهنگ‌هایی که گوش می‌دادی برگرد',
                       ),
                       const SizedBox(height: 14),
                       _SquareRail(songs: recent, queue: recent, player: player),
@@ -307,11 +307,11 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- DISCOVER MORE ----------------
                     if (discover.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Discover more',
+                        title: 'بیشتر کشف کن',
                         subtitle: discoverGenre.isEmpty
-                            ? 'Fresh picks for you'
-                            : 'Fresh picks from $discoverGenre',
-                        actionText: 'Play',
+                            ? 'پیشنهادهای تازه برای تو'
+                            : 'پیشنهادهای تازه از سبک $discoverGenre',
+                        actionText: 'پخش',
                         onAction: () {
                           home.playDiscover(discover.first);
                         },
@@ -333,13 +333,13 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- OFFLINE LIBRARY ----------------
                     if (offline.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Offline library',
-                        subtitle: '${offline.length} songs on this device',
-                        actionText: 'Show all',
+                        title: 'کتابخانه آفلاین',
+                        subtitle: '${offline.length} آهنگ در این دستگاه',
+                        actionText: 'مشاهده همه',
                         onAction: () {
                           Get.to(
                             () => _MusicCollectionPage(
-                              title: 'Offline library',
+                              title: 'کتابخانه آفلاین',
                               songs: offline,
                               player: player,
                               offlineMode: true,
@@ -356,9 +356,9 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- YOUR PLAYLISTS ----------------
                     if (userPlaylists.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Your playlists',
-                        subtitle: '${userPlaylists.length} playlists',
-                        actionText: 'Library',
+                        title: 'پلی‌لیست‌های من',
+                        subtitle: '${userPlaylists.length} پلی‌لیست',
+                        actionText: 'کتابخانه',
                         onAction: onOpenLibrary,
                       ),
                       const SizedBox(height: 14),
@@ -369,9 +369,9 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- ARTISTS ----------------
                     if (artists.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Artists',
-                        subtitle: '${artists.length} artists',
-                        actionText: 'Show all',
+                        title: 'خواننده‌ها',
+                        subtitle: '${artists.length} خواننده',
+                        actionText: 'مشاهده همه',
                         onAction: () {
                           Get.to(
                             () =>
@@ -390,9 +390,9 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- LIKED SONGS ----------------
                     if (favorites.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Liked songs',
-                        subtitle: '${favorites.length} songs you saved',
-                        actionText: 'Library',
+                        title: 'آهنگ‌های پسندیده‌شده',
+                        subtitle: '${favorites.length} آهنگ ذخیره‌شده',
+                        actionText: 'کتابخانه',
                         onAction: onOpenLibrary,
                       ),
                       const SizedBox(height: 14),
@@ -407,8 +407,8 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- EXPLORE ----------------
                     if (genres.isNotEmpty) ...[
                       const _SectionHeader(
-                        title: 'Explore',
-                        subtitle: 'Browse music by genre',
+                        title: 'کاوش موسیقی',
+                        subtitle: 'بر اساس سبک موسیقی بگرد',
                       ),
                       const SizedBox(height: 14),
                       _GenreRail(
@@ -422,8 +422,8 @@ if (featuredAll.isNotEmpty) ...[
                     // ---------------- CURATED PLAYLISTS ----------------
                     if (curated.isNotEmpty) ...[
                       const _SectionHeader(
-                        title: 'Curated playlists',
-                        subtitle: 'Collections picked for every mood',
+                        title: 'مجموعه‌های منتخب',
+                        subtitle: 'مجموعه‌هایی برای حال‌وهوای مختلف',
                       ),
                       const SizedBox(height: 14),
                       ...curated.map((playlist) {
@@ -434,8 +434,8 @@ if (featuredAll.isNotEmpty) ...[
                             children: [
                               _SectionHeader(
                                 title: playlist.name,
-                                subtitle: '${playlist.songs.length} tracks',
-                                actionText: 'Show all',
+                                subtitle: '${playlist.songs.length} آهنگ',
+                                actionText: 'مشاهده همه',
                                 onAction: () {
                                   Get.to(
                                     () => _HomePlaylistPage(
@@ -476,9 +476,7 @@ if (featuredAll.isNotEmpty) ...[
       );
     });
   }
-}
-
-class _HomeMusicScore {
+}class _HomeMusicScore {
   final MusicModel music;
   final int score;
 
